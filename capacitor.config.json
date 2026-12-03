@@ -1,0 +1,9 @@
+{
+  "appId": "com.rumahquran.kantin",
+  "appName": "Kantin Rumah Quran",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
