@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kantin Rumah - Kasir & Manajemen Toko Offline</title>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-mid: #166534;
+      --primary-light: #22c55e;
+      --primary-soft: #dcfce7;
+      --ivory: #fdfcf7;
+      --ivory-card: #ffffff;
+      --ivory-muted: #f4f1e6;
+      --text: #1c241e;
+      --muted: #627065;
+      --border: #e5e2d5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--ivory); color: var(--text); }
+    body { padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+      color: var(--ivory);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 16px 16px;
+      position: sticky; top: 0; z-index: 25;
+      box-shadow: 0 3px 10px rgba(20, 83, 45, 0.22);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header .brand small { display: block; font-size: 11px; color: #bbf7d0; font-weight: 500; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .badge-offline { background: rgba(253, 252, 247, 0.18); border: 1px solid rgba(253,252,247,0.3); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; color: #fff; }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card {
+      background: var(--ivory-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(28, 36, 30, 0.04);
+    }
+    h2 { margin: 0 0 10px 0; font-size: 15px; font-weight: 800; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; margin-bottom: 10px; background: var(--ivory); color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary-mid); background: #fff; }
+    button {
+      border: none; border-radius: 10px; padding: 11px 14px; font-size: 13px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:active { background: var(--primary-mid); }
+    .btn-success { background: var(--primary-mid); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--ivory); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+    .chip-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--ivory-muted); color: var(--muted); white-space: nowrap; border: 1px solid var(--border);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .product-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: var(--ivory);
+      cursor: pointer; transition: 0.12s; position: relative;
+    }
+    .product-item:active { transform: scale(0.97); background: var(--primary-soft); border-color: var(--primary); }
+    .product-cat { font-size: 10px; color: var(--primary-mid); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .product-name { font-weight: 700; font-size: 14px; margin: 2px 0 4px 0; }
+    .product-price { color: var(--primary); font-weight: 800; font-size: 14px; }
+    .product-stock { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .row-item:last-child { border-bottom: none; }
+    .stat-box {
+      background: var(--ivory); border: 1px solid var(--border); padding: 12px; border-radius: 12px; text-align: left;
+    }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .growth-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-top: 4px; }
+    .growth-up { background: var(--primary-soft); color: var(--primary); }
+    .growth-down { background: var(--danger-soft); color: var(--danger); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .menu-tile {
+      background: var(--ivory); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 6px; text-align: center; cursor: pointer;
+    }
+    .menu-tile:active { background: var(--primary-soft); }
+    .menu-tile .m-ico { font-size: 22px; display: block; margin-bottom: 4px; }
+    .menu-tile .m-lbl { font-size: 12px; font-weight: 700; color: var(--text); }
+    .menu-tile .m-sub { font-size: 10px; color: var(--muted); }
+    .quick-cash { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .quick-cash button { background: var(--ivory-muted); color: var(--primary); border: 1px solid var(--border); padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .change-box { background: var(--primary-soft); color: var(--primary); padding: 10px 12px; border-radius: 10px; font-weight: 800; display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+    .floating-cart {
+      position: fixed; bottom: calc(66px + env(safe-area-inset-bottom)); left: 12px; right: 12px;
+      max-width: 696px; margin: 0 auto; background: var(--primary); color: #fff;
+      padding: 12px 16px; border-radius: 14px; display: none; justify-content: space-between; align-items: center;
+      box-shadow: 0 6px 16px rgba(20, 83, 45, 0.35); z-index: 24; cursor: pointer;
+    }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--ivory-card);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    nav.bottom-nav button {
+      width: 100%; background: transparent; color: var(--muted);
+      border-radius: 0; padding: 8px 2px; flex-direction: column; font-size: 10px; gap: 3px;
+    }
+    nav.bottom-nav button.active { color: var(--primary); background: var(--primary-soft); font-weight: 800; }
+    .nav-icon { font-size: 18px; line-height: 1; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .pill-lunas { background: var(--primary-soft); color: var(--primary); }
+    .pill-kasbon { background: var(--warning-soft); color: #92400e; }
+    .prog-wrap { width: 100%; height: 7px; background: var(--ivory-muted); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .prog-bar { height: 100%; background: linear-gradient(90deg, #166534, #22c55e); border-radius: 99px; }
+    .chart-box { display: flex; align-items: flex-end; gap: 6px; height: 135px; padding: 22px 4px 4px 4px; border-bottom: 1px solid var(--border); margin-top: 8px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; position: relative; }
+    .chart-bar { width: 100%; max-width: 28px; background: #86efac; border-radius: 6px 6px 0 0; transition: 0.2s; min-height: 4px; }
+    .chart-bar.peak { background: var(--primary); }
+    .chart-lbl { font-size: 9px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+    .tooltip-banner { background: var(--ivory-muted); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 12px; color: var(--primary); font-weight: 700; margin-top: 8px; }
+    #scanPreview { max-width: 100%; max-height: 220px; border-radius: 10px; display: none; margin: 0 auto 10px auto; border: 1px solid var(--border); }
+    .status-box { font-size: 12px; margin-top: 10px; padding: 10px; border-radius: 8px; display: none; line-height: 1.4; }
+    .status-box.error { background: var(--danger-soft); color: #b91c1c; border: 1px solid #fecaca; display: block; }
+    .status-box.info { background: var(--primary-soft); color: var(--primary); border: 1px solid #bbf7d0; display: block; }
+    .status-box.ok { background: var(--primary-soft); color: var(--primary); border: 1px solid #86efac; display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <small>Assalamu'alaikum, Pengelola</small>
+    <h1>Kantin Rumah</h1>
+  </div>
+  <span class="badge-offline">100% Offline</span>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: BERANDA -->
+  <div id="tab-home" class="tab-content active">
+    <div class="card">
+      <h2>Ringkasan Hari Ini <span id="todayDateLbl" style="font-size:11px;color:var(--muted);font-weight:600;"></span></h2>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="stat-box">
+          <div class="stat-lbl">Omzet Hari Ini</div>
+          <div class="stat-val" id="homeOmzetToday">Rp 0</div>
+          <div id="homeGrowthBadge" class="growth-badge growth-up">0% vs kemarin</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Transaksi Hari Ini</div>
+          <div class="stat-val" id="homeTxToday">0</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Laba: <strong id="homeProfitToday">Rp 0</strong></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="stat-box" onclick="goTab('kasbon')">
+          <div class="stat-lbl">Total Kasbon Aktif</div>
+          <div class="stat-val" style="color:var(--warning);" id="homeKasbonTotal">Rp 0</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;"><span id="homeKasbonCount">0</span> transaksi utang</div>
+        </div>
+        <div class="stat-box" onclick="goTab('stok')">
+          <div class="stat-lbl">Perlu Kulakan / Restock</div>
+          <div class="stat-val" style="color:var(--danger);" id="homeLowStockCount">0</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Barang stok &le; 5</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Menu Utama Kantin</h2>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="goTab('kasir')">
+          <span class="m-ico">🛒</span>
+          <span class="m-lbl">Kasir POS</span>
+          <span class="m-sub">Transaksi baru</span>
+        </div>
+        <div class="menu-tile" onclick="goTab('barang')">
+          <span class="m-ico">📦</span>
+          <span class="m-lbl">Barang</span>
+          <span class="m-sub">Harga & kategori</span>
+        </div>
+        <div class="menu-tile" onclick="goTab('stok')">
+          <span class="m-ico">📋</span>
+          <span class="m-lbl">Kulakan</span>
+          <span class="m-sub">Stok menipis</span>
+        </div>
+        <div class="menu-tile" onclick="goTab('scan')">
+          <span class="m-ico">📷</span>
+          <span class="m-lbl">Scan Struk</span>
+          <span class="m-sub">Input AI otomatis</span>
+        </div>
+        <div class="menu-tile" onclick="goTab('kasbon')">
+          <span class="m-ico">📒</span>
+          <span class="m-lbl">Kasbon</span>
+          <span class="m-sub">Utang pelanggan</span>
+        </div>
+        <div class="menu-tile" onclick="goTab('laporan')">
+          <span class="m-ico">📊</span>
+          <span class="m-lbl">Laporan</span>
+          <span class="m-sub">Grafik & analisis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KASIR POS -->
+  <div id="tab-kasir" class="tab-content">
+    <div class="card">
+      <h2>Katalog Barang</h2>
+      <input type="text" id="searchKasir" placeholder="Cari nama barang..." oninput="renderKasirProducts()" />
+      <div id="kasirCatChips" class="chip-bar"></div>
+      <div id="kasirProductList" class="product-grid"></div>
+    </div>
+
+    <div class="card" id="checkoutSection">
+      <h2>Keranjang & Pembayaran</h2>
+      <div id="cartList"></div>
+      <div style="margin-top:10px; padding-top:10px; border-top:2px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:17px; margin-bottom:10px; color:var(--primary);">
+          <span>Total Belanja</span>
+          <span id="cartTotal">Rp 0</span>
+        </div>
+        <label>Metode Pembayaran</label>
+        <select id="payMethod" onchange="togglePaymentFields()">
+          <option value="Tunai">Uang Tunai (Hitung Kembalian)</option>
+          <option value="QRIS">QRIS / Transfer (Lunas)</option>
+          <option value="Kasbon">Catat Kasbon (Utang)</option>
+        </select>
+
+        <div id="cashPaymentBox">
+          <label>Uang Tunai Diterima (Rp)</label>
+          <div class="quick-cash">
+            <button type="button" onclick="setExactCash()">Uang Pas</button>
+            <button type="button" onclick="addCash(5000)">+5.000</button>
+            <button type="button" onclick="addCash(10000)">+10.000</button>
+            <button type="button" onclick="addCash(20000)">+20.000</button>
+            <button type="button" onclick="addCash(50000)">+50.000</button>
+            <button type="button" onclick="addCash(100000)">+100.000</button>
+          </div>
+          <input type="number" id="cashReceived" placeholder="Masukkan nominal uang diterima..." oninput="updateChangeDisplay()" />
+          <div class="change-box">
+            <span>Kembalian</span>
+            <span id="cashChangeVal">Rp 0</span>
+          </div>
+        </div>
+
+        <div id="kasbonNameBox" style="display:none;">
+          <label>Nama Pelanggan (Kasbon)</label>
+          <input type="text" id="kasbonCustomer" placeholder="Contoh: Pak Budi / Ibu Ani" />
+        </div>
+        <button type="button" class="btn-primary" onclick="checkout()">Selesai Bayar & Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BARANG -->
+  <div id="tab-barang" class="tab-content">
+    <div class="card">
+      <h2 id="formBarangTitle">Tambah / Edit Barang</h2>
+      <input type="hidden" id="editProdId" />
+      <div class="grid-2">
+        <div>
+          <label>Nama Barang</label>
+          <input type="text" id="prodName" placeholder="Contoh: Nasi Goreng" />
+        </div>
+        <div>
+          <label>Kategori</label>
+          <input type="text" id="prodCategory" list="catSuggestions" placeholder="Makanan / Minuman" />
+          <datalist id="catSuggestions">
+            <option value="Makanan">
+            <option value="Minuman">
+            <option value="Snack">
+            <option value="Sembako">
+            <option value="ATK">
+          </datalist>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>Modal (Rp)</label>
+          <input type="number" id="prodCost" placeholder="0" />
+        </div>
+        <div>
+          <label>Jual (Rp)</label>
+          <input type="number" id="prodPrice" placeholder="0" />
+        </div>
+        <div>
+          <label>Stok</label>
+          <input type="number" id="prodStock" placeholder="0" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn-primary" onclick="saveProduct()">Simpan Barang</button>
+        <button type="button" class="btn-outline" onclick="resetProductForm()">Batal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Daftar Barang <span style="font-size:11px;color:var(--muted);font-weight:600;">Urut Abjad A-Z</span></h2>
+      <input type="text" id="searchManageProd" placeholder="Filter daftar barang..." oninput="renderManageProducts()" />
+      <div id="productManageList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: STOK & KULAKAN -->
+  <div id="tab-stok" class="tab-content">
+    <div class="card">
+      <h2>Rencana Kulakan (Stok Menipis &le; 5)</h2>
+      <div class="stat-box" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="stat-lbl">Estimasi Modal Kulakan</div>
+          <div class="stat-val" id="estKulakanModal">Rp 0</div>
+        </div>
+        <button type="button" class="btn-success btn-sm" onclick="shareShoppingList()">Kirim List Kulakan</button>
+      </div>
+      <div id="lowStockList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Semua Stok Barang (Urut Abjad A-Z)</h2>
+      <div id="stokList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SCAN STRUK AI -->
+  <div id="tab-scan" class="tab-content">
+    <div class="card">
+      <h2>Scan Struk Kulakan (Gemini AI)</h2>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0;">
+        Ambil foto struk belanja untuk otomatis menambah stok dan memperbarui harga modal barang.
+      </p>
+      <label>Foto / Gambar Struk</label>
+      <input type="file" id="receiptFile" accept="image/*" onchange="previewReceipt(event)" />
+      <img id="scanPreview" alt="Preview Struk" />
+      <button type="button" class="btn-primary" id="btnScanAI" onclick="scanReceiptWithGemini()">Proses Struk dengan AI</button>
+      <div id="scanStatus" class="status-box"></div>
+    </div>
+
+    <div class="card" id="scanResultCard" style="display:none;">
+      <h2>Hasil Ekstraksi Struk</h2>
+      <div id="scanItemsList"></div>
+      <button type="button" class="btn-success" style="width:100%; margin-top:10px;" onclick="applyScannedItems()">Tambahkan Semua ke Stok</button>
+    </div>
+  </div>
+
+  <!-- TAB 6: KASBON -->
+  <div id="tab-kasbon" class="tab-content">
+    <div class="card">
+      <h2>Catatan Utang / Kasbon <span style="font-size:11px;color:var(--muted);font-weight:600;">Urut Nama A-Z</span></h2>
+      <div id="kasbonList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 7: LAPORAN & ANALITIK -->
+  <div id="tab-laporan" class="tab-content">
+    <div class="card">
+      <h2>Ringkasan Keuangan & Pertumbuhan</h2>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="stat-box">
+          <div class="stat-lbl">Total Omzet Lunas</div>
+          <div class="stat-val" id="statOmzet">Rp 0</div>
+          <div id="repGrowthBadge" class="growth-badge growth-up">0% vs periode lalu</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Estimasi Laba Bersih</div>
+          <div class="stat-val" id="statProfit">Rp 0</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Piutang: <strong id="statPiutang" style="color:var(--warning);">Rp 0</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Grafik Tren Omzet</h2>
+      <div class="chip-bar">
+        <button type="button" class="chip active" onclick="setTrendMode('daily', this)">Harian (7 Hari)</button>
+        <button type="button" class="chip" onclick="setTrendMode('weekly', this)">Mingguan</button>
+        <button type="button" class="chip" onclick="setTrendMode('monthly', this)">Bulanan</button>
+        <button type="button" class="chip" onclick="setTrendMode('yearly', this)">Tahunan</button>
+      </div>
+      <div id="trendChart" class="chart-box"></div>
+      <div id="trendTooltip" class="tooltip-banner">Ketuk batang grafik untuk melihat detail transaksi & omzet.</div>
+    </div>
+
+    <div class="card">
+      <h2>Grafik Jam Tersibuk (Waktu Ramai)</h2>
+      <div id="hourlyChart" class="chart-box"></div>
+      <div id="hourlyTooltip" class="tooltip-banner">Batang hijau tua menandakan jam paling ramai transaksi.</div>
+    </div>
+
+    <div class="card">
+      <h2>Rincian Penjualan per Kategori</h2>
+      <div id="categoryChartList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Produk Terlaris <button type="button" class="btn-outline btn-sm" id="btnToggleTopProd" onclick="toggleShowAllProd()">Lihat Semua</button></h2>
+      <div id="topProductsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Pelanggan Teratas <button type="button" class="btn-outline btn-sm" id="btnToggleTopCust" onclick="toggleShowAllCust()">Lihat Semua</button></h2>
+      <div id="topCustomersList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Riwayat Transaksi</h2>
+      <div id="txHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 8: PENGATURAN & BACKUP -->
+  <div id="tab-pengaturan" class="tab-content">
+    <div class="card">
+      <h2>Konfigurasi Google Gemini API</h2>
+      <label>Gemini API Key (Gratis dari Google AI Studio)</label>
+      <input type="password" id="geminiApiKey" placeholder="AIzaSy..." />
+      <button type="button" class="btn-primary" onclick="saveApiKey()">Simpan API Key</button>
+    </div>
+
+    <div class="card">
+      <h2>Cadangkan & Pulihkan Data (Offline)</h2>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0;">
+        Unduh cadangan data ke memori HP atau bagikan langsung lewat WhatsApp/Telegram.
+      </p>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn-success" onclick="exportData('json')">Unduh / Share JSON</button>
+        <button type="button" class="btn-outline" onclick="exportData('csv')">Unduh / Share CSV</button>
+      </div>
+      <label style="margin-top:10px;">Pulihkan dari File Backup (.json)</label>
+      <input type="file" id="restoreFile" accept=".json" onchange="importJSON(event)" />
+    </div>
+  </div>
+
+</div>
+
+<div id="floatingCartBar" class="floating-cart" onclick="scrollToCheckout()">
+  <div>
+    <strong id="floatCartCount">0 Barang</strong> di keranjang
+  </div>
+  <div>
+    <strong id="floatCartTotal">Rp 0</strong> &rarr; Bayar
+  </div>
+</div>
+
+<!-- NAVIGASI BAWAH RINGKAS 5 TOMBOL PAS LAYAR -->
+<nav class="bottom-nav">
+  <button type="button" class="active" data-tab="home" onclick="goTab('home')"><span class="nav-icon">🏠</span>Beranda</button>
+  <button type="button" data-tab="kasir" onclick="goTab('kasir')"><span class="nav-icon">🛒</span>Kasir</button>
+  <button type="button" data-tab="barang" onclick="goTab('barang')"><span class="nav-icon">📦</span>Barang</button>
+  <button type="button" data-tab="laporan" onclick="goTab('laporan')"><span class="nav-icon">📊</span>Laporan</button>
+  <button type="button" data-tab="pengaturan" onclick="goTab('pengaturan')"><span class="nav-icon">⚙️</span>Setelan</button>
+</nav>
+
+<script>
+  const STORAGE_KEY = 'kantin_rumah_db_v1';
+  const API_KEY_STORAGE = 'kantin_rumah_gemini_key';
+
+  let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    products: [
+      { id: 1, name: 'Es Teh Manis', category: 'Minuman', cost: 1500, price: 4000, stock: 50 },
+      { id: 2, name: 'Gorengan', category: 'Snack', cost: 1000, price: 2000, stock: 40 },
+      { id: 3, name: 'Nasi Goreng', category: 'Makanan', cost: 8000, price: 12000, stock: 20 }
+    ],
+    transactions: []
+  };
+
+  let cart = [];
+  let scannedItems = [];
+  let selectedKasirCat = 'Semua';
+  let trendMode = 'daily';
+  let showAllTopProd = false;
+  let showAllTopCust = false;
+
+  function saveDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderAll();
+  }
+
+  function formatRp(num) {
+    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+  }
+
+  function sortByName(arr) {
+    return [...arr].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'id', { sensitivity: 'base' }));
+  }
+
+  function goTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav.bottom-nav button').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById('tab-' + tabId);
+    if (target) target.classList.add('active');
+    const navBtn = document.querySelector(`nav.bottom-nav button[data-tab="${tabId}"]`);
+    if (navBtn) navBtn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderAll();
+  }
+
+  // --- BERANDA ---
+  function renderHome() {
+    const now = new Date();
+    document.getElementById('todayDateLbl').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+    const todayStr = now.toISOString().slice(0, 10);
+    const yest = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+
+    let omzetToday = 0, profitToday = 0, txToday = 0, omzetYest = 0;
+    let kasbonTotal = 0, kasbonCount = 0;
+
+    db.transactions.forEach(t => {
+      const iso = t.timestamp ? new Date(t.timestamp).toISOString().slice(0, 10) : todayStr;
+      if (t.paid) {
+        if (iso === todayStr) {
+          omzetToday += t.total;
+          profitToday += t.profit;
+          txToday++;
+        } else if (iso === yest) {
+          omzetYest += t.total;
+        }
+      } else {
+        kasbonTotal += t.total;
+        kasbonCount++;
+      }
+    });
+
+    const lowStocks = db.products.filter(p => p.stock <= 5).length;
+    document.getElementById('homeOmzetToday').innerText = formatRp(omzetToday);
+    document.getElementById('homeProfitToday').innerText = formatRp(profitToday);
+    document.getElementById('homeTxToday').innerText = txToday;
+    document.getElementById('homeKasbonTotal').innerText = formatRp(kasbonTotal);
+    document.getElementById('homeKasbonCount').innerText = kasbonCount;
+    document.getElementById('homeLowStockCount').innerText = lowStocks;
+
+    let growth = 0;
+    if (omzetYest > 0) growth = Math.round(((omzetToday - omzetYest) / omzetYest) * 100);
+    else if (omzetToday > 0) growth = 100;
+
+    const badge = document.getElementById('homeGrowthBadge');
+    badge.className = 'growth-badge ' + (growth >= 0 ? 'growth-up' : 'growth-down');
+    badge.innerText = `${growth >= 0 ? '+' : ''}${growth}% vs kemarin`;
+  }
+
+  // --- KASIR ---
+  function renderKasirCategories() {
+    const cats = ['Semua', ...new Set(db.products.map(p => p.category || 'Umum'))];
+    document.getElementById('kasirCatChips').innerHTML = cats.map(c => `
+      <button type="button" class="chip ${selectedKasirCat === c ? 'active' : ''}" onclick="selectKasirCat('${c}')">${c}</button>
+    `).join('');
+  }
+
+  function selectKasirCat(cat) {
+    selectedKasirCat = cat;
+    renderKasirCategories();
+    renderKasirProducts();
+  }
+
+  function renderKasirProducts() {
+    const q = document.getElementById('searchKasir').value.toLowerCase();
+    const container = document.getElementById('kasirProductList');
+    const sorted = sortByName(db.products);
+    const filtered = sorted.filter(p => {
+      const matchName = p.name.toLowerCase().includes(q);
+      const matchCat = selectedKasirCat === 'Semua' || (p.category || 'Umum') === selectedKasirCat;
+      return matchName && matchCat;
+    });
+    container.innerHTML = filtered.map(p => `
+      <div class="product-item" onclick="addToCart(${p.id})">
+        <div class="product-cat">${p.category || 'Umum'}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">${formatRp(p.price)}</div>
+        <div class="product-stock" style="color:${p.stock <= 5 ? 'var(--danger)' : 'var(--muted)'};">Stok: ${p.stock}</div>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Barang tidak ditemukan.</div>';
+  }
+
+  function addToCart(id) {
+    const prod = db.products.find(p => p.id === id);
+    if (!prod || prod.stock <= 0) return alert('Stok habis!');
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+      if (existing.qty >= prod.stock) return alert('Melebihi stok tersedia!');
+      existing.qty++;
+    } else {
+      cart.push({ id: prod.id, name: prod.name, category: prod.category || 'Umum', cost: prod.cost, price: prod.price, qty: 1 });
+    }
+    renderCart();
+  }
+
+  function updateCartQty(id, delta) {
+    const idx = cart.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    const prod = db.products.find(p => p.id === id);
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    else if (prod && cart[idx].qty > prod.stock) cart[idx].qty = prod.stock;
+    renderCart();
+  }
+
+  function getCartTotal() {
+    return cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartList');
+    let total = 0, count = 0;
+    container.innerHTML = cart.map(c => {
+      const sub = c.price * c.qty;
+      total += sub;
+      count += c.qty;
+      return `
+        <div class="row-item">
+          <div>
+            <strong>${c.name}</strong><br/>
+            <span style="font-size:12px;color:var(--muted);">${formatRp(c.price)} x ${c.qty} = ${formatRp(sub)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn-outline btn-sm" onclick="updateCartQty(${c.id}, -1)">-</button>
+            <span style="font-weight:700;">${c.qty}</span>
+            <button type="button" class="btn-outline btn-sm" onclick="updateCartQty(${c.id}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('') || '<div style="color:var(--muted);font-size:13px;">Keranjang masih kosong.</div>';
+
+    document.getElementById('cartTotal').innerText = formatRp(total);
+    updateChangeDisplay();
+
+    const floatBar = document.getElementById('floatingCartBar');
+    const isKasirActive = document.getElementById('tab-kasir').classList.contains('active');
+    if (count > 0 && isKasirActive) {
+      floatBar.style.display = 'flex';
+      document.getElementById('floatCartCount').innerText = count + ' Barang';
+      document.getElementById('floatCartTotal').innerText = formatRp(total);
+    } else {
+      floatBar.style.display = 'none';
+    }
+  }
+
+  function scrollToCheckout() {
+    document.getElementById('checkoutSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function togglePaymentFields() {
+    const method = document.getElementById('payMethod').value;
+    document.getElementById('cashPaymentBox').style.display = method === 'Tunai' ? 'block' : 'none';
+    document.getElementById('kasbonNameBox').style.display = method === 'Kasbon' ? 'block' : 'none';
+  }
+
+  function setExactCash() {
+    document.getElementById('cashReceived').value = getCartTotal();
+    updateChangeDisplay();
+  }
+
+  function addCash(amount) {
+    const cur = Number(document.getElementById('cashReceived').value) || 0;
+    document.getElementById('cashReceived').value = cur + amount;
+    updateChangeDisplay();
+  }
+
+  function updateChangeDisplay() {
+    const total = getCartTotal();
+    const received = Number(document.getElementById('cashReceived').value) || 0;
+    const change = Math.max(0, received - total);
+    document.getElementById('cashChangeVal').innerText = formatRp(change);
+  }
+
+  function checkout() {
+    if (cart.length === 0) return alert('Keranjang masih kosong!');
+    const method = document.getElementById('payMethod').value;
+    const customer = document.getElementById('kasbonCustomer').value.trim();
+    const total = getCartTotal();
+
+    if (method === 'Tunai') {
+      const received = Number(document.getElementById('cashReceived').value) || 0;
+      if (received > 0 && received < total) return alert('Uang tunai yang diterima kurang dari total belanja!');
+    }
+    if (method === 'Kasbon' && !customer) return alert('Masukkan nama pelanggan untuk kasbon!');
+
+    let profit = 0;
+    cart.forEach(item => {
+      profit += (item.price - item.cost) * item.qty;
+      const p = db.products.find(x => x.id === item.id);
+      if (p) p.stock = Math.max(0, p.stock - item.qty);
+    });
+
+    const now = new Date();
+    db.transactions.unshift({
+      id: Date.now(),
+      timestamp: now.getTime(),
+      date: now.toLocaleString('id-ID'),
+      items: [...cart],
+      total,
+      profit,
+      method,
+      customer: customer || 'Pelanggan Umum',
+      paid: method !== 'Kasbon'
+    });
+
+    cart = [];
+    document.getElementById('kasbonCustomer').value = '';
+    document.getElementById('cashReceived').value = '';
+    saveDB();
+    alert('Transaksi berhasil disimpan!');
+  }
+
+  // --- BARANG ---
+  function saveProduct() {
+    const id = document.getElementById('editProdId').value;
+    const name = document.getElementById('prodName').value.trim();
+    const category = document.getElementById('prodCategory').value.trim() || 'Umum';
+    const cost = Number(document.getElementById('prodCost').value) || 0;
+    const price = Number(document.getElementById('prodPrice').value) || 0;
+    const stock = Number(document.getElementById('prodStock').value) || 0;
+    if (!name || price <= 0) return alert('Nama barang dan harga jual wajib diisi!');
+
+    if (id) {
+      const p = db.products.find(x => x.id == id);
+      if (p) Object.assign(p, { name, category, cost, price, stock });
+    } else {
+      db.products.push({ id: Date.now(), name, category, cost, price, stock });
+    }
+    resetProductForm();
+    saveDB();
+  }
+
+  function editProduct(id) {
+    const p = db.products.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('editProdId').value = p.id;
+    document.getElementById('prodName').value = p.name;
+    document.getElementById('prodCategory').value = p.category || 'Umum';
+    document.getElementById('prodCost').value = p.cost;
+    document.getElementById('prodPrice').value = p.price;
+    document.getElementById('prodStock').value = p.stock;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteProduct(id) {
+    if (!confirm('Hapus barang ini?')) return;
+    db.products = db.products.filter(x => x.id !== id);
+    saveDB();
+  }
+
+  function resetProductForm() {
+    document.getElementById('editProdId').value = '';
+    document.getElementById('prodName').value = '';
+    document.getElementById('prodCategory').value = '';
+    document.getElementById('prodCost').value = '';
+    document.getElementById('prodPrice').value = '';
+    document.getElementById('prodStock').value = '';
+  }
+
+  function renderManageProducts() {
+    const q = (document.getElementById('searchManageProd')?.value || '').toLowerCase();
+    const sorted = sortByName(db.products).filter(p => p.name.toLowerCase().includes(q));
+    document.getElementById('productManageList').innerHTML = sorted.map(p => `
+      <div class="row-item">
+        <div>
+          <strong>${p.name}</strong> <span class="pill pill-lunas">${p.category || 'Umum'}</span><br/>
+          <span style="font-size:12px;color:var(--muted);">Modal: ${formatRp(p.cost)} | Jual: ${formatRp(p.price)} | Stok: ${p.stock}</span>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn-outline btn-sm" onclick="editProduct(${p.id})">Edit</button>
+          <button type="button" class="btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>
+        </div>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Belum ada barang.</div>';
+  }
+
+  // --- STOK & KULAKAN ---
+  function adjustStock(id, delta) {
+    const p = db.products.find(x => x.id === id);
+    if (!p) return;
+    p.stock = Math.max(0, p.stock + delta);
+    saveDB();
+  }
+
+  function renderStokList() {
+    const sorted = sortByName(db.products);
+    const lowItems = sorted.filter(p => p.stock <= 5);
+    let estModal = 0;
+
+    document.getElementById('lowStockList').innerHTML = lowItems.map(p => {
+      const targetRestock = 10 - p.stock;
+      estModal += targetRestock * (p.cost || 0);
+      return `
+        <div class="row-item">
+          <div>
+            <strong>${p.name}</strong><br/>
+            <span style="font-size:12px;color:var(--danger);">Sisa: ${p.stock} • Saran kulakan: +${targetRestock} (${formatRp(targetRestock * p.cost)})</span>
+          </div>
+          <button type="button" class="btn-success btn-sm" onclick="adjustStock(${p.id}, ${targetRestock})">+${targetRestock} Stok</button>
+        </div>
+      `;
+    }).join('') || '<div style="color:var(--muted);font-size:13px;">Semua stok aman (&gt; 5).</div>';
+
+    document.getElementById('estKulakanModal').innerText = formatRp(estModal);
+
+    document.getElementById('stokList').innerHTML = sorted.map(p => `
+      <div class="row-item">
+        <div>
+          <strong>${p.name}</strong><br/>
+          <span style="font-size:12px;color:${p.stock <= 5 ? 'var(--danger)' : 'var(--muted)'};">Sisa Stok: ${p.stock}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-outline btn-sm" onclick="adjustStock(${p.id}, -1)">-1</button>
+          <button type="button" class="btn-success btn-sm" onclick="adjustStock(${p.id}, 1)">+1</button>
+          <button type="button" class="btn-primary btn-sm" style="width:auto;" onclick="adjustStock(${p.id}, 10)">+10</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function shareShoppingList() {
+    const lowItems = sortByName(db.products).filter(p => p.stock <= 5);
+    if (lowItems.length === 0) return alert('Tidak ada barang dengan stok menipis.');
+    const lines = ['*Daftar Kulakan Kantin Rumah*'];
+    lowItems.forEach((p, idx) => lines.push(`${idx + 1}. ${p.name} (Sisa: ${p.stock})`));
+    const text = lines.join('\n');
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Daftar Kulakan', text }); return; } catch (e) {}
+    }
+    alert(text);
+  }
+
+  // --- SCAN STRUK GEMINI AI ---
+  function previewReceipt(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = document.getElementById('scanPreview');
+    img.src = URL.createObjectURL(file);
+    img.style.display = 'block';
+  }
+
+  function compressImageToBase64(file, maxWidth = 1280, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function callGeminiModel(apiKey, modelName, prompt, base64) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+          ]
+        }]
+      })
+    });
+    return await res.json();
+  }
+
+  async function scanReceiptWithGemini() {
+    const apiKey = localStorage.getItem(API_KEY_STORAGE);
+    if (!apiKey) return alert('Isi Google Gemini API Key terlebih dahulu di tab Setelan!');
+    const fileInput = document.getElementById('receiptFile');
+    if (!fileInput.files[0]) return alert('Pilih foto struk terlebih dahulu!');
+
+    const btn = document.getElementById('btnScanAI');
+    const statusEl = document.getElementById('scanStatus');
+    btn.disabled = true;
+    statusEl.className = 'status-box info';
+    statusEl.innerText = 'Mengompres foto & memproses struk dengan Gemini AI...';
+
+    try {
+      const base64 = await compressImageToBase64(fileInput.files[0]);
+      const prompt = 'Ekstrak daftar barang belanja dari foto struk ini. Kembalikan HANYA JSON array valid tanpa teks tambahan atau markdown dengan format persis: [{"name":"Nama Barang","qty":1,"unitCost":5000}].';
+      const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      let data = null, lastError = '';
+
+      for (const model of modelsToTry) {
+        const resp = await callGeminiModel(apiKey, model, prompt, base64);
+        if (!resp.error && resp.candidates && resp.candidates[0]) { data = resp; break; }
+        lastError = resp.error ? resp.error.message : 'Respon kosong dari AI';
+      }
+      if (!data) throw new Error(lastError);
+
+      let rawText = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+      const firstBracket = rawText.indexOf('['), lastBracket = rawText.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket !== -1) rawText = rawText.slice(firstBracket, lastBracket + 1);
+
+      scannedItems = JSON.parse(rawText);
+      if (!Array.isArray(scannedItems) || scannedItems.length === 0) throw new Error('Tidak ada daftar barang yang terbaca.');
+
+      document.getElementById('scanResultCard').style.display = 'block';
+      renderScannedPreview();
+      statusEl.className = 'status-box ok';
+      statusEl.innerText = 'Berhasil membaca ' + scannedItems.length + ' barang!';
+    } catch (err) {
+      statusEl.className = 'status-box error';
+      statusEl.innerText = 'Gagal memindai struk: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderScannedPreview() {
+    document.getElementById('scanItemsList').innerHTML = scannedItems.map((it, i) => `
+      <div class="row-item">
+        <div>
+          <strong>${it.name}</strong><br/>
+          <span style="font-size:12px;color:var(--muted);">Qty: ${it.qty} | Modal Satuan: ${formatRp(it.unitCost)}</span>
+        </div>
+        <button type="button" class="btn-danger btn-sm" onclick="scannedItems.splice(${i},1); renderScannedPreview();">Hapus</button>
+      </div>
+    `).join('');
+  }
+
+  function applyScannedItems() {
+    scannedItems.forEach(item => {
+      const existing = db.products.find(p => p.name.toLowerCase() === item.name.toLowerCase());
+      if (existing) {
+        existing.stock += Number(item.qty) || 1;
+        if (item.unitCost > 0) existing.cost = Number(item.unitCost);
+      } else {
+        const cost = Number(item.unitCost) || 0;
+        db.products.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: item.name,
+          category: 'Kulakan',
+          cost,
+          price: Math.ceil((cost * 1.2) / 500) * 500 || cost,
+          stock: Number(item.qty) || 1
+        });
+      }
+    });
+    scannedItems = [];
+    document.getElementById('scanResultCard').style.display = 'none';
+    document.getElementById('scanStatus').className = 'status-box';
+    saveDB();
+    alert('Stok dari struk berhasil ditambahkan!');
+  }
+
+  // --- KASBON ---
+  function settleKasbon(txId) {
+    const tx = db.transactions.find(t => t.id === txId);
+    if (!tx) return;
+    tx.paid = true;
+    saveDB();
+  }
+
+  function renderKasbonList() {
+    const kasbons = db.transactions
+      .filter(t => t.method === 'Kasbon')
+      .sort((a, b) => (a.customer || '').localeCompare(b.customer || '', 'id', { sensitivity: 'base' }));
+
+    document.getElementById('kasbonList').innerHTML = kasbons.map(t => `
+      <div class="row-item">
+        <div>
+          <strong>${t.customer}</strong> <span class="pill ${t.paid ? 'pill-lunas' : 'pill-kasbon'}">${t.paid ? 'Lunas' : 'Belum Lunas'}</span><br/>
+          <span style="font-size:12px;color:var(--muted);">${t.date} • ${formatRp(t.total)}</span>
+        </div>
+        ${!t.paid ? `<button type="button" class="btn-success btn-sm" onclick="settleKasbon(${t.id})">Lunasi</button>` : ''}
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Tidak ada catatan kasbon.</div>';
+  }
+
+  // --- LAPORAN & ANALITIK ---
+  function setTrendMode(mode, btn) {
+    trendMode = mode;
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderTrendChart();
+  }
+
+  function renderTrendChart() {
+    const paidTx = db.transactions.filter(t => t.paid);
+    const buckets = [];
+    const now = new Date();
+
+    if (trendMode === 'daily') {
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 86400000);
+        const key = d.toISOString().slice(0, 10);
+        const lbl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        buckets.push({ key, lbl, omzet: 0, count: 0 });
+      }
+      paidTx.forEach(t => {
+        const k = new Date(t.timestamp || Date.now()).toISOString().slice(0, 10);
+        const b = buckets.find(x => x.key === k);
+        if (b) { b.omzet += t.total; b.count++; }
+      });
+    } else if (trendMode === 'weekly') {
+      for (let i = 5; i >= 0; i--) {
+        const start = new Date(now.getTime() - (i * 7 + 6) * 86400000);
+        const end = new Date(now.getTime() - (i * 7) * 86400000);
+        buckets.push({ start: start.getTime(), end: end.getTime(), lbl: 'M-' + (6 - i), omzet: 0, count: 0 });
+      }
+      paidTx.forEach(t => {
+        const ts = t.timestamp || Date.now();
+        const b = buckets.find(x => ts >= x.start && ts <= x.end + 86400000);
+        if (b) { b.omzet += t.total; b.count++; }
+      });
+    } else if (trendMode === 'monthly') {
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const lbl = d.toLocaleDateString('id-ID', { month: 'short' });
+        buckets.push({ key, lbl, omzet: 0, count: 0 });
+      }
+      paidTx.forEach(t => {
+        const d = new Date(t.timestamp || Date.now());
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const b = buckets.find(x => x.key === key);
+        if (b) { b.omzet += t.total; b.count++; }
+      });
+    } else {
+      for (let i = 3; i >= 0; i--) {
+        const y = String(now.getFullYear() - i);
+        buckets.push({ key: y, lbl: y, omzet: 0, count: 0 });
+      }
+      paidTx.forEach(t => {
+        const y = String(new Date(t.timestamp || Date.now()).getFullYear());
+        const b = buckets.find(x => x.key === y);
+        if (b) { b.omzet += t.total; b.count++; }
+      });
+    }
+
+    const maxVal = Math.max(1, ...buckets.map(b => b.omzet));
+    document.getElementById('trendChart').innerHTML = buckets.map(b => {
+      const pct = Math.max(6, Math.round((b.omzet / maxVal) * 100));
+      const isPeak = b.omzet > 0 && b.omzet === maxVal;
+      return `
+        <div class="chart-col" onclick="showTrendTip('${b.lbl}', ${b.count}, ${b.omzet})">
+          <div class="chart-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%;"></div>
+          <div class="chart-lbl">${b.lbl}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function showTrendTip(lbl, count, omzet) {
+    document.getElementById('trendTooltip').innerText = `Periode ${lbl}: ${count} transaksi • Omzet ${formatRp(omzet)}`;
+  }
+
+  function renderHourlyChart() {
+    const slots = [
+      { label: '06-08', from: 6, to: 8, count: 0, omzet: 0 },
+      { label: '09-11', from: 9, to: 11, count: 0, omzet: 0 },
+      { label: '12-14', from: 12, to: 14, count: 0, omzet: 0 },
+      { label: '15-17', from: 15, to: 17, count: 0, omzet: 0 },
+      { label: '18-20', from: 18, to: 20, count: 0, omzet: 0 },
+      { label: '21-23', from: 21, to: 23, count: 0, omzet: 0 }
+    ];
+    db.transactions.filter(t => t.paid).forEach(t => {
+      const hr = new Date(t.timestamp || Date.now()).getHours();
+      const s = slots.find(x => hr >= x.from && hr <= x.to);
+      if (s) { s.count++; s.omzet += t.total; }
+    });
+    const maxC = Math.max(1, ...slots.map(s => s.count));
+    document.getElementById('hourlyChart').innerHTML = slots.map(s => {
+      const pct = Math.max(6, Math.round((s.count / maxC) * 100));
+      const isPeak = s.count > 0 && s.count === maxC;
+      return `
+        <div class="chart-col" onclick="showHourlyTip('${s.label}', ${s.count}, ${s.omzet})">
+          <div class="chart-bar ${isPeak ? 'peak' : ''}" style="height:${pct}%;"></div>
+          <div class="chart-lbl">${s.label}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function showHourlyTip(lbl, count, omzet) {
+    document.getElementById('hourlyTooltip').innerText = `Pukul ${lbl} WIB: ${count} transaksi • Omzet ${formatRp(omzet)}`;
+  }
+
+  function toggleShowAllProd() {
+    showAllTopProd = !showAllTopProd;
+    document.getElementById('btnToggleTopProd').innerText = showAllTopProd ? 'Tampilkan Top 10' : 'Lihat Semua';
+    renderLaporan();
+  }
+
+  function toggleShowAllCust() {
+    showAllTopCust = !showAllTopCust;
+    document.getElementById('btnToggleTopCust').innerText = showAllTopCust ? 'Tampilkan Top 10' : 'Lihat Semua';
+    renderLaporan();
+  }
+
+  function renderLaporan() {
+    let omzet = 0, profit = 0, piutang = 0;
+    const catMap = {}, prodMap = {}, custMap = {};
+
+    const now = Date.now();
+    const weekMs = 7 * 86400000;
+    let thisWeekOmzet = 0, lastWeekOmzet = 0;
+
+    db.transactions.forEach(t => {
+      const ts = t.timestamp || now;
+      if (t.paid) {
+        omzet += t.total;
+        profit += t.profit;
+        if (now - ts <= weekMs) thisWeekOmzet += t.total;
+        else if (now - ts <= weekMs * 2) lastWeekOmzet += t.total;
+
+        t.items.forEach(it => {
+          const cat = it.category || 'Umum';
+          catMap[cat] = (catMap[cat] || 0) + (it.price * it.qty);
+          if (!prodMap[it.name]) prodMap[it.name] = { name: it.name, qty: 0, omzet: 0 };
+          prodMap[it.name].qty += it.qty;
+          prodMap[it.name].omzet += it.price * it.qty;
+        });
+      } else {
+        piutang += t.total;
+      }
+
+      const cName = t.customer || 'Pelanggan Umum';
+      if (!custMap[cName]) custMap[cName] = { name: cName, count: 0, omzet: 0 };
+      custMap[cName].count++;
+      custMap[cName].omzet += t.total;
+    });
+
+    document.getElementById('statOmzet').innerText = formatRp(omzet);
+    document.getElementById('statProfit').innerText = formatRp(profit);
+    document.getElementById('statPiutang').innerText = formatRp(piutang);
+
+    let growth = 0;
+    if (lastWeekOmzet > 0) growth = Math.round(((thisWeekOmzet - lastWeekOmzet) / lastWeekOmzet) * 100);
+    else if (thisWeekOmzet > 0) growth = 100;
+    const gBadge = document.getElementById('repGrowthBadge');
+    gBadge.className = 'growth-badge ' + (growth >= 0 ? 'growth-up' : 'growth-down');
+    gBadge.innerText = `${growth >= 0 ? '+' : ''}${growth}% vs 7 hari lalu`;
+
+    renderTrendChart();
+    renderHourlyChart();
+
+    const catArr = Object.entries(catMap).map(([name, val]) => ({ name, val })).sort((a, b) => b.val - a.val);
+    const maxCat = Math.max(1, ...catArr.map(c => c.val));
+    document.getElementById('categoryChartList').innerHTML = catArr.map(c => `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <strong>${c.name}</strong>
+          <span>${formatRp(c.val)} (${Math.round((c.val / Math.max(1, omzet)) * 100)}%)</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${Math.round((c.val / maxCat) * 100)}%;"></div></div>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Belum ada data penjualan per kategori.</div>';
+
+    const prodArr = Object.values(prodMap).sort((a, b) => b.omzet - a.omzet);
+    const dispProd = showAllTopProd ? prodArr : prodArr.slice(0, 10);
+    const maxProd = Math.max(1, ...prodArr.map(p => p.omzet));
+    document.getElementById('topProductsList').innerHTML = dispProd.map((p, idx) => `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <strong>${idx + 1}. ${p.name} (${p.qty} terjual)</strong>
+          <span>${formatRp(p.omzet)}</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${Math.round((p.omzet / maxProd) * 100)}%;"></div></div>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Belum ada data produk terjual.</div>';
+
+    const custArr = Object.values(custMap).sort((a, b) => b.omzet - a.omzet);
+    const dispCust = showAllTopCust ? custArr : custArr.slice(0, 10);
+    const maxCust = Math.max(1, ...custArr.map(c => c.omzet));
+    document.getElementById('topCustomersList').innerHTML = dispCust.map((c, idx) => `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <strong>${idx + 1}. ${c.name} (${c.count}x)</strong>
+          <span>${formatRp(c.omzet)}</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${Math.round((c.omzet / maxCust) * 100)}%;"></div></div>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Belum ada data pelanggan.</div>';
+
+    document.getElementById('txHistoryList').innerHTML = db.transactions.map(t => `
+      <div class="row-item">
+        <div>
+          <strong>${formatRp(t.total)}</strong> (${t.method}${t.customer ? ' - ' + t.customer : ''})<br/>
+          <span style="font-size:11px;color:var(--muted);">${t.date} • ${t.items.map(i => i.name + ' x' + i.qty).join(', ')}</span>
+        </div>
+        <span class="pill ${t.paid ? 'pill-lunas' : 'pill-kasbon'}">${t.paid ? 'Lunas' : 'Utang'}</span>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:13px;">Belum ada transaksi.</div>';
+  }
+
+  // --- SETELAN & BACKUP ---
+  function saveApiKey() {
+    const key = document.getElementById('geminiApiKey').value.trim();
+    localStorage.setItem(API_KEY_STORAGE, key);
+    alert('API Key berhasil disimpan di memori perangkat!');
+  }
+
+  async function exportData(type) {
+    const stamp = new Date().toISOString().slice(0, 10);
+    let content = '', filename = '', mime = '';
+    if (type === 'json') {
+      content = JSON.stringify(db, null, 2);
+      filename = `backup-kantin-${stamp}.json`;
+      mime = 'application/json';
+    } else {
+      const rows = [['ID', 'Tanggal', 'Pelanggan', 'Metode', 'Status', 'Total', 'Laba']];
+      db.transactions.forEach(t => rows.push([t.id, `"${t.date}"`, `"${t.customer}"`, t.method, t.paid ? 'Lunas' : 'Belum Lunas', t.total, t.profit]));
+      content = rows.map(r => r.join(',')).join('\n');
+      filename = `laporan-kantin-${stamp}.csv`;
+      mime = 'text/csv';
+    }
+
+    const blob = new Blob([content], { type: mime });
+    const file = new File([blob], filename, { type: mime });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: filename });
+        return;
+      } catch (e) {}
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed.products && parsed.transactions) {
+          db = parsed;
+          saveDB();
+          alert('Data berhasil dipulihkan!');
+        } else {
+          alert('Format file backup tidak valid.');
+        }
+      } catch (err) {
+        alert('Gagal membaca file backup.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderAll() {
+    renderHome();
+    renderKasirCategories();
+    renderKasirProducts();
+    renderCart();
+    renderManageProducts();
+    renderStokList();
+    renderKasbonList();
+    renderLaporan();
+    document.getElementById('geminiApiKey').value = localStorage.getItem(API_KEY_STORAGE) || '';
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
