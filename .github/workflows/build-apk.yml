@@ -26,7 +26,9 @@ jobs:
       - name: Instal mesin Capacitor & buat folder Android
         run: |
           npm install
+          npm install -g @capacitor/assets
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Rakit menjadi file APK
